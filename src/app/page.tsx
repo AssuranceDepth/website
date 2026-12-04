@@ -15,7 +15,7 @@ export default function HomePage() {
 
       {/* HERO */}
       <section className="panel">
-        <div className="eyebrow">OPEN STANDARD · v{RUBRIC.rubric_version} · AICPA AT-C 205 · ZERO PDF UPLOADS</div>
+        <div className="eyebrow">OPEN STANDARD · v{RUBRIC.rubric_version} · AICPA AT-C 205 · BYO-AI · ZERO UPLOADS TO US</div>
         <h1>
           A SOC 2 opinion tells you <em>if</em> it passed.
           <br />
@@ -24,10 +24,10 @@ export default function HomePage() {
           </span>
         </h1>
         <p className="subhead">
-          An open, vendor-neutral rubric (<code>D1</code>–<code>D4</code>) and local-first
-          tools for measuring independent verification signal inside a SOC 2 report—so
-          security teams can match report depth to vendor risk without uploading NDA PDFs to
-          a third party.
+          An open, vendor-neutral rubric (<code>D1</code>–<code>D4</code>) and downloadable
+          tooling that runs inside <strong>your own approved AI or agent</strong> (or a local
+          model)—so security teams can match report depth to vendor risk with zero PDFs or
+          report text ever uploaded to AssuranceDepth.org.
         </p>
         <div className="cta-row">
           <CopyPromptButton promptText={gradeMd} />
@@ -36,8 +36,9 @@ export default function HomePage() {
           </Link>
         </div>
         <p className="muted small" style={{ margin: "0 0 12px 0" }}>
-          Paste into your approved Claude, ChatGPT, or Gemini chat alongside any SOC 2 PDF—or
-          use the zero-dependency local Skill for 100+ page reports and batch vendor folders.
+          Paste into your approved Claude, ChatGPT, Gemini, Bedrock/Vertex, or local-model
+          session alongside any SOC 2 PDF—or download the zero-dependency Skill for 100+ page
+          reports and batch vendor folders.
         </p>
         <div className="endpoints-strip">
           <a href="/grade.md">GET /grade.md</a>
@@ -47,7 +48,7 @@ export default function HomePage() {
           <a href="/rubric.json">GET /rubric.json</a>
           <span>·</span>
           <a href={RUBRIC.repository} target="_blank" rel="noreferrer">
-            Local Skill (GitHub ↗)
+            Downloadable Skill (GitHub ↗)
           </a>
         </div>
       </section>
@@ -174,9 +175,9 @@ export default function HomePage() {
 
         <div className="panel">
           <div className="eyebrow">WORKFLOW B · 100+ PAGE PDFS &amp; BATCH FOLDERS</div>
-          <h2>Local Agent Skill (Zero Dependencies)</h2>
+          <h2>Downloadable Agent Skill (Zero Dependencies)</h2>
           <p className="muted" style={{ fontSize: 13.5, margin: "0 0 12px 0" }}>
-            Install{" "}
+            Download{" "}
             <a
               href={RUBRIC.repository}
               target="_blank"
@@ -185,12 +186,13 @@ export default function HomePage() {
             >
               AssuranceDepth/assurance-depth
             </a>{" "}
-            in Claude Code, Cursor, Codex, or Antigravity for deterministic PDF section
-            splitting, procedure counting, hard-floor enforcement, and NDA privacy stripping.
+            into Claude Code, Cursor, Codex, or Antigravity. PDF section splitting, procedure
+            counting, floor-gate math, and NDA privacy stripping run locally with zero network
+            calls; grading runs inside your own agent.
           </p>
           <p className="muted small" style={{ margin: 0 }}>
-            Triage 50 vendor PDFs locally into a private portfolio report; submit only
-            stripped numbers to overlay industry percentiles.
+            Triage 50 vendor PDFs into a private local portfolio report; optionally submit
+            only stripped numbers to overlay industry percentiles.
           </p>
         </div>
       </section>
@@ -200,10 +202,10 @@ export default function HomePage() {
         <div className="eyebrow">GIVE-TO-GET BENCHMARK · NDA-SAFE BY CONSTRUCTION</div>
         <h2>See how a report stacks up—without sharing a single word of it.</h2>
         <p className="subhead">
-          Local grading is always free and 100% offline. To unlock live industry percentiles
-          (overall, by vendor category, and per dimension), submit <strong>only</strong> the
-          11 allowlisted numeric/categorical fields below. Any unrecognized key is rejected
-          fail-closed.
+          Grading is always free and sends zero data to AssuranceDepth.org. To unlock live
+          industry percentiles (overall, by vendor category, and per dimension), submit{" "}
+          <strong>only</strong> the 11 allowlisted numeric/categorical fields below. Any
+          unrecognized key is rejected fail-closed.
         </p>
 
         <div className="two-col">
@@ -264,10 +266,11 @@ export default function HomePage() {
           </span>
         </div>
         <div className="principle" style={{ marginBottom: 0 }}>
-          <strong>4. Zero-upload privacy by architecture.</strong>
+          <strong>4. Zero uploads to us by architecture.</strong>
           <span>
-            NDA reports stay on your machine. Both the chat prompt and the local Skill run
-            completely offline; the optional benchmark enforces a strict 11-key numeric
+            NDA reports stay strictly inside your own approved AI environment (or local
+            model)—no new SaaS vendor, no account, and zero PDFs ever touch
+            AssuranceDepth.org. The optional benchmark enforces a strict 11-key numeric
             allowlist.
           </span>
         </div>
