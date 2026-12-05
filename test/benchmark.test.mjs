@@ -21,6 +21,9 @@ const {
   OVERALL_UNLOCK_THRESHOLD,
   CATEGORY_UNLOCK_THRESHOLD,
 } = await import(path.join(ROOT, "src/lib/stats.ts"));
+const { renderAssuranceFactsSvg, renderPolarSvg } = await import(
+  path.join(ROOT, "src/lib/render-label.ts")
+);
 
 const VALID_SAMPLE = {
   schema: "assurance-depth.benchmark.v1",
@@ -163,6 +166,8 @@ test("cold-start benchmark thresholds stay locked below n=25 / category n=15 and
   const lockedAgg = computeAggregates(smallPool);
   assert.equal(lockedAgg.overall_unlocked, false);
   assert.equal(lockedAgg.overall_median_score, null);
+  assert.equal(lockedAgg.dimension_p25, null);
+  assert.equal(lockedAgg.dimension_p75, null);
 
   const unlockedPool = Array.from({ length: OVERALL_UNLOCK_THRESHOLD }, (_, i) => ({
     ...VALID_SAMPLE,
@@ -173,11 +178,17 @@ test("cold-start benchmark thresholds stay locked below n=25 / category n=15 and
   assert.equal(agg.overall_unlocked, true);
   assert.equal(agg.total_reports, OVERALL_UNLOCK_THRESHOLD);
   assert.ok(typeof agg.overall_median_score === "number");
+  assert.ok(agg.dimension_p25 && typeof agg.dimension_p25.testing_depth === "number");
+  assert.ok(agg.dimension_p75 && typeof agg.dimension_p75.testing_depth === "number");
 
   const devtoolsPlacement = computeSinglePlacement(unlockedPool, VALID_SAMPLE);
   assert.equal(devtoolsPlacement.category_unlocked, true);
   assert.ok(typeof devtoolsPlacement.score_percentile_overall === "number");
   assert.ok(typeof devtoolsPlacement.score_percentile_category === "number");
+  assert.ok(
+    devtoolsPlacement.dimension_percentiles &&
+      typeof devtoolsPlacement.dimension_percentiles.testing_depth === "number"
+  );
 
   const aiPlacement = computeSinglePlacement(unlockedPool, {
     ...VALID_SAMPLE,
@@ -189,4 +200,61 @@ test("cold-start benchmark thresholds stay locked below n=25 / category n=15 and
   const portfolio = computePortfolioSummary(unlockedPool.slice(0, 5));
   assert.equal(portfolio.count, 5);
   assert.equal(portfolio.weakest_dimension, "population_completeness");
+});
+
+test("renderAssuranceFactsSvg and renderPolarSvg render valid SVGs, escape titles, and gate live benchmarks", () => {
+  const lockedAgg = computeAggregates([VALID_SAMPLE]);
+  const cappedSubmission = {
+    ...VALID_SAMPLE,
+    total_score: 75,
+    depth_level: "D2",
+    capped_by: ["population_completeness"],
+    dimensions: {
+      testing_depth: 19,
+      population_completeness: 10,
+      bypass_closure: 12,
+      scoping_specificity: 13,
+      negative_path_credibility: 12,
+      governance_grounding: 9,
+    },
+  };
+
+  const lockedSvg = renderAssuranceFactsSvg(cappedSubmission, {
+    theme: "light",
+    title: "Acme <Prod> & Co",
+    aggregates: lockedAgg,
+  });
+  assert.match(lockedSvg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(lockedSvg, /Assurance Facts/);
+  assert.match(lockedSvg, /Acme &lt;Prod&gt; &amp; Co/);
+  assert.match(lockedSvg, /Capped D3 → D2/);
+  assert.match(lockedSvg, /Founding pool: 1\/25 reports/);
+  assert.doesNotMatch(lockedSvg, /P25–P75/);
+
+  const unlockedPool = Array.from({ length: OVERALL_UNLOCK_THRESHOLD }, (_, i) => ({
+    ...VALID_SAMPLE,
+    total_score: 50 + (i % 20),
+    dimensions: {
+      ...VALID_SAMPLE.dimensions,
+      testing_depth: 10 + (i % 10),
+    },
+  }));
+  const unlockedAgg = computeAggregates(unlockedPool);
+  const placement = computeSinglePlacement(unlockedPool, cappedSubmission);
+
+  const unlockedSvg = renderAssuranceFactsSvg(cappedSubmission, {
+    theme: "dark",
+    aggregates: unlockedAgg,
+    placement,
+  });
+  assert.match(unlockedSvg, /P25–P75/);
+  assert.match(unlockedSvg, /Median/);
+  assert.match(unlockedSvg, /vs\. P50:/);
+
+  const polarLocked = renderPolarSvg(cappedSubmission, { theme: "auto", aggregates: lockedAgg });
+  assert.match(polarLocked, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.doesNotMatch(polarLocked, /stroke-dasharray="4 3"/);
+
+  const polarUnlocked = renderPolarSvg(cappedSubmission, { theme: "auto", aggregates: unlockedAgg });
+  assert.match(polarUnlocked, /stroke-dasharray="4 3"/);
 });

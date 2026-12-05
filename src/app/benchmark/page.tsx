@@ -1,17 +1,29 @@
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { BenchmarkClient } from "@/components/BenchmarkClient";
+import { listSubmissions } from "@/lib/store";
+import { computeAggregates } from "@/lib/stats";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Benchmark — Assurance Depth",
   description:
-    "Submit anonymized assurance-depth.benchmark.v1 metadata (zero PDF text, zero vendor names) to unlock live industry percentiles.",
+    "Submit anonymized assurance-depth.benchmark.v1 metadata (zero PDF text, zero vendor names) to generate standardized Assurance Facts cards and unlock live industry percentiles.",
 };
 
-export default function BenchmarkPage() {
+export default async function BenchmarkPage() {
+  let initialAggregates = null;
+  try {
+    const pool = await listSubmissions();
+    initialAggregates = computeAggregates(pool);
+  } catch {
+    initialAggregates = null;
+  }
+
   return (
     <main className="container">
       <SiteHeader active="benchmark" />
-      <BenchmarkClient />
+      <BenchmarkClient initialAggregates={initialAggregates} />
       <SiteFooter />
     </main>
   );

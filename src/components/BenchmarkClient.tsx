@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   LEVEL_META,
-  RUBRIC,
   SAMPLE_SUBMISSION,
   VENDOR_CATEGORY_LABELS,
   type DepthLevelCode,
@@ -14,6 +13,7 @@ import type {
   PortfolioSummaryView,
   SingleReportBenchmarkView,
 } from "@/lib/stats";
+import { AssuranceFactsCard } from "@/components/AssuranceFactsCard";
 
 interface SingleApiResponse {
   ok: true;
@@ -43,17 +43,26 @@ type SubmitResponse = SingleApiResponse | BatchApiResponse;
 
 const CLEAN_SAMPLE_TEXT = JSON.stringify(SAMPLE_SUBMISSION, null, 2);
 
-export function BenchmarkClient() {
+export function BenchmarkClient({
+  initialAggregates = null,
+}: {
+  initialAggregates?: BenchmarkAggregates | null;
+}) {
   const [input, setInput] = useState(CLEAN_SAMPLE_TEXT);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<SubmitResponse | null>(null);
 
+  const liveAggregates = result?.aggregates ?? initialAggregates;
+
   // Live fail-closed client-side privacy & schema validation
   const precheck = useMemo(() => {
     const trimmed = input.trim();
     if (!trimmed) {
-      return { ok: false as const, error: "Paste an assurance-depth.benchmark.v1 JSON object (or array) above." };
+      return {
+        ok: false as const,
+        error: "Paste an assurance-depth.benchmark.v1 JSON object (or array) above.",
+      };
     }
     try {
       const parsed = JSON.parse(trimmed);
@@ -115,11 +124,16 @@ export function BenchmarkClient() {
     setSubmitError(null);
   }
 
+  const previewSubmission =
+    precheck.ok && precheck.mode === "single_report"
+      ? precheck.items[0].submission
+      : null;
+
   return (
     <>
       <section className="panel">
         <div className="eyebrow">GIVE-TO-GET · NDA-SAFE BY CONSTRUCTION</div>
-        <h1>Benchmark an Assurance Depth Grade</h1>
+        <h1>Benchmark &amp; Visualize an Assurance Depth Grade</h1>
         <p className="subhead">
           Paste one <code>assurance-depth.benchmark.v1</code> JSON object (or a JSON array for
           a vendor portfolio) from <code>/grade.md</code> or the local Skill. Anything outside
@@ -135,6 +149,7 @@ export function BenchmarkClient() {
           onChange={(e) => {
             setInput(e.target.value);
             setSubmitError(null);
+            setResult(null);
           }}
         />
 
@@ -201,6 +216,14 @@ export function BenchmarkClient() {
           Stored in aggregate statistical distributions; cannot be linked back to a vendor or
           CPA firm.
         </p>
+
+        {!result && previewSubmission && (
+          <AssuranceFactsCard
+            submission={previewSubmission}
+            aggregates={liveAggregates}
+            eyebrow="LIVE CARD PREVIEW · ZERO DATA SENT YET"
+          />
+        )}
       </section>
 
       {result && result.mode === "single_report" && (
@@ -212,7 +235,7 @@ export function BenchmarkClient() {
               alignItems: "center",
               flexWrap: "wrap",
               gap: 10,
-              marginBottom: 16,
+              marginBottom: 4,
             }}
           >
             <div>
@@ -232,87 +255,14 @@ export function BenchmarkClient() {
             </div>
           </div>
 
-          <div style={{ marginBottom: 16 }}>
-            <div className="eyebrow">6-DIMENSION SCORECARD</div>
-            {RUBRIC.dimensions.map((dim) => {
-              const score = result.verified.submission.dimensions[dim.id];
-              const pct = Math.round((score / dim.max_points) * 100);
-              return (
-                <div className="bar-row" key={dim.id}>
-                  <span className="bar-label">
-                    {dim.name.split(" (")[0]} ({dim.max_points})
-                  </span>
-                  <div className="bar-track">
-                    <div className="bar-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                  <span className="bar-val">
-                    {score}/{dim.max_points}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <AssuranceFactsCard
+            submission={result.verified.submission}
+            aggregates={result.aggregates}
+            placement={result.placement}
+            eyebrow="VERIFIED ASSURANCE FACTS LABEL"
+          />
 
-          <div
-            style={{
-              paddingTop: 14,
-              borderTop: "1px solid var(--border)",
-              marginBottom: 16,
-            }}
-          >
-            <div className="eyebrow">
-              SECTION 4 PROCEDURE MIX ({result.verified.submission.procedure_mix.total_tests}{" "}
-              TESTS · {result.verified.submission.procedure_mix.ipe_populations_verified}/5 IPE
-              VERIFIED · {result.verified.submission.procedure_mix.exceptions_count} EXCEPTIONS)
-            </div>
-            <div className="stacked-bar">
-              <div
-                className="seg-1"
-                style={{
-                  width: `${result.verified.submission.procedure_mix.inquiry_only_pct}%`,
-                }}
-              />
-              <div
-                className="seg-2"
-                style={{
-                  width: `${result.verified.submission.procedure_mix.screenshot_policy_pct}%`,
-                }}
-              />
-              <div
-                className="seg-3"
-                style={{
-                  width: `${result.verified.submission.procedure_mix.primary_log_pct}%`,
-                }}
-              />
-              <div
-                className="seg-4"
-                style={{
-                  width: `${result.verified.submission.procedure_mix.obs_reperform_pct}%`,
-                }}
-              />
-            </div>
-            <div className="legend">
-              <span>
-                <i className="seg-1" />
-                Inquiry {result.verified.submission.procedure_mix.inquiry_only_pct}%
-              </span>
-              <span>
-                <i className="seg-2" />
-                Screenshot/Policy{" "}
-                {result.verified.submission.procedure_mix.screenshot_policy_pct}%
-              </span>
-              <span>
-                <i className="seg-3" />
-                Primary Logs {result.verified.submission.procedure_mix.primary_log_pct}%
-              </span>
-              <span>
-                <i className="seg-4" />
-                Obs/Re-perform {result.verified.submission.procedure_mix.obs_reperform_pct}%
-              </span>
-            </div>
-          </div>
-
-          <div className="callout" style={{ marginTop: 0 }}>
+          <div className="callout" style={{ marginTop: 18 }}>
             <div className="eyebrow" style={{ marginBottom: 6 }}>
               INDUSTRY BENCHMARK POOL (n = {result.aggregates.total_reports})
             </div>

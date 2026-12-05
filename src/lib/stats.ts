@@ -19,10 +19,13 @@ export interface BenchmarkAggregates {
   overall_median_score: number | null;
   depth_distribution_pct: DepthDistribution | null;
   dimension_medians: DimensionsMap | null;
+  dimension_p25: DimensionsMap | null;
+  dimension_p75: DimensionsMap | null;
 }
 
 export interface SingleReportBenchmarkView {
   score_percentile_overall: number | null;
+  dimension_percentiles: DimensionsMap | null;
   category: string;
   category_sample_size: number;
   category_unlocked: boolean;
@@ -38,12 +41,20 @@ export interface PortfolioSummaryView {
   dimension_medians: DimensionsMap;
 }
 
-function median(values: number[]): number {
+function quantile(values: number[], q: number): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) return sorted[mid];
-  return Math.round(((sorted[mid - 1] + sorted[mid]) / 2) * 10) / 10;
+  if (sorted.length === 1) return sorted[0];
+  const pos = (sorted.length - 1) * q;
+  const base = Math.floor(pos);
+  const rest = pos - base;
+  const lower = sorted[base];
+  const upper = sorted[Math.min(base + 1, sorted.length - 1)];
+  return Math.round((lower + rest * (upper - lower)) * 10) / 10;
+}
+
+function median(values: number[]): number {
+  return quantile(values, 0.5);
 }
 
 function percentileRank(values: number[], target: number): number {
@@ -57,15 +68,22 @@ function percentileRank(values: number[], target: number): number {
   return Math.round(((below + 0.5 * equal) / values.length) * 100);
 }
 
-function computeDimensionMedians(items: BenchmarkSubmission[]): DimensionsMap {
+function computeDimensionQuantile(items: BenchmarkSubmission[], q: number): DimensionsMap {
   return {
-    testing_depth: median(items.map((i) => i.dimensions.testing_depth)),
-    population_completeness: median(items.map((i) => i.dimensions.population_completeness)),
-    bypass_closure: median(items.map((i) => i.dimensions.bypass_closure)),
-    scoping_specificity: median(items.map((i) => i.dimensions.scoping_specificity)),
-    negative_path_credibility: median(items.map((i) => i.dimensions.negative_path_credibility)),
-    governance_grounding: median(items.map((i) => i.dimensions.governance_grounding)),
+    testing_depth: quantile(items.map((i) => i.dimensions.testing_depth), q),
+    population_completeness: quantile(items.map((i) => i.dimensions.population_completeness), q),
+    bypass_closure: quantile(items.map((i) => i.dimensions.bypass_closure), q),
+    scoping_specificity: quantile(items.map((i) => i.dimensions.scoping_specificity), q),
+    negative_path_credibility: quantile(
+      items.map((i) => i.dimensions.negative_path_credibility),
+      q
+    ),
+    governance_grounding: quantile(items.map((i) => i.dimensions.governance_grounding), q),
   };
+}
+
+function computeDimensionMedians(items: BenchmarkSubmission[]): DimensionsMap {
+  return computeDimensionQuantile(items, 0.5);
 }
 
 export function computeAggregates(pool: BenchmarkSubmission[]): BenchmarkAggregates {
@@ -81,6 +99,8 @@ export function computeAggregates(pool: BenchmarkSubmission[]): BenchmarkAggrega
       overall_median_score: null,
       depth_distribution_pct: null,
       dimension_medians: null,
+      dimension_p25: null,
+      dimension_p75: null,
     };
   }
 
@@ -102,6 +122,8 @@ export function computeAggregates(pool: BenchmarkSubmission[]): BenchmarkAggrega
       D4: Math.round((counts.D4 / n) * 100),
     },
     dimension_medians: computeDimensionMedians(pool),
+    dimension_p25: computeDimensionQuantile(pool, 0.25),
+    dimension_p75: computeDimensionQuantile(pool, 0.75),
   };
 }
 
@@ -119,6 +141,34 @@ export function computeSinglePlacement(
           pool.map((p) => p.total_score),
           target.total_score
         )
+      : null,
+    dimension_percentiles: overallUnlocked
+      ? {
+          testing_depth: percentileRank(
+            pool.map((p) => p.dimensions.testing_depth),
+            target.dimensions.testing_depth
+          ),
+          population_completeness: percentileRank(
+            pool.map((p) => p.dimensions.population_completeness),
+            target.dimensions.population_completeness
+          ),
+          bypass_closure: percentileRank(
+            pool.map((p) => p.dimensions.bypass_closure),
+            target.dimensions.bypass_closure
+          ),
+          scoping_specificity: percentileRank(
+            pool.map((p) => p.dimensions.scoping_specificity),
+            target.dimensions.scoping_specificity
+          ),
+          negative_path_credibility: percentileRank(
+            pool.map((p) => p.dimensions.negative_path_credibility),
+            target.dimensions.negative_path_credibility
+          ),
+          governance_grounding: percentileRank(
+            pool.map((p) => p.dimensions.governance_grounding),
+            target.dimensions.governance_grounding
+          ),
+        }
       : null,
     category: target.vendor_category,
     category_sample_size: catItems.length,
