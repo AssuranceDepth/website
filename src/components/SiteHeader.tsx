@@ -13,49 +13,36 @@ export function BrandMark() {
 }
 
 export function SiteHeader({ active }: { active: "home" | "benchmark" }) {
-  const isPrelaunch = (process.env.SITE_MODE || "prelaunch").toLowerCase() !== "live";
-
   return (
-    <>
-      {isPrelaunch && (
-        <div className="preview-banner">
-          <div>
-            <span className="preview-dot" />
-            <strong>Pre-Launch Founding Reviewer Preview</strong> · v0.9 calibration build
-          </div>
-          <div className="mono muted">preview.assurancedepth.org</div>
-        </div>
-      )}
-      <header className="topbar">
-        <Link href="/" className="brand">
-          <BrandMark />
-          <span>Assurance Depth</span>
-          <span className="version-tag">v{RUBRIC.rubric_version}</span>
+    <header className="topbar">
+      <Link href="/" className="brand">
+        <BrandMark />
+        <span>Assurance Depth</span>
+        <span className="version-tag">v{RUBRIC.rubric_version}</span>
+      </Link>
+      <nav className="nav" aria-label="Primary">
+        <Link href="/" className={`nav-link${active === "home" ? " active" : ""}`}>
+          Overview &amp; Rubric
         </Link>
-        <nav className="nav" aria-label="Primary">
-          <Link href="/" className={`nav-link${active === "home" ? " active" : ""}`}>
-            Overview &amp; Rubric
-          </Link>
-          <Link
-            href="/benchmark"
-            className={`nav-link${active === "benchmark" ? " active" : ""}`}
-          >
-            /benchmark
-          </Link>
-          <Link href="/#manifesto" className="nav-link">
-            Manifesto
-          </Link>
-          <a
-            href={RUBRIC.repository}
-            target="_blank"
-            rel="noreferrer"
-            className="nav-link"
-          >
-            GitHub ↗
-          </a>
-        </nav>
-      </header>
-    </>
+        <Link
+          href="/benchmark"
+          className={`nav-link${active === "benchmark" ? " active" : ""}`}
+        >
+          /benchmark
+        </Link>
+        <Link href="/#manifesto" className="nav-link">
+          Manifesto
+        </Link>
+        <a
+          href={RUBRIC.repository}
+          target="_blank"
+          rel="noreferrer"
+          className="nav-link"
+        >
+          GitHub ↗
+        </a>
+      </nav>
+    </header>
   );
 }
 
@@ -67,7 +54,7 @@ export function SiteFooter() {
         <code>MIT</code>
       </div>
       <div>
-        Initiated by Gimble · Independent v1.0 review cohort ·{" "}
+        Initiated by Gimble · Open v1.0 standard ·{" "}
         <a href="mailto:hello@assurancedepth.org">
           <code>hello@assurancedepth.org</code>
         </a>
