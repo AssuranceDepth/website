@@ -250,6 +250,17 @@ test("renderAssuranceFactsSvg and renderPolarSvg render valid SVGs, escape title
   assert.match(unlockedSvg, /P25–P75/);
   assert.match(unlockedSvg, /Median/);
   assert.match(unlockedSvg, /vs\. P50:/);
+  assert.doesNotMatch(unlockedSvg, /P25–P75\*/);
+
+  const illustrativeSvg = renderAssuranceFactsSvg(cappedSubmission, {
+    theme: "dark",
+    aggregates: unlockedAgg,
+    placement,
+    illustrative: true,
+  });
+  assert.match(illustrativeSvg, /P25–P75\*/);
+  assert.match(illustrativeSvg, /Median\*/);
+  assert.match(illustrativeSvg, /%ile\*/);
 
   const polarLocked = renderPolarSvg(cappedSubmission, { theme: "auto", aggregates: lockedAgg });
   assert.match(polarLocked, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);

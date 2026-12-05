@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { CopyPromptButton } from "@/components/CopyPromptButton";
+import { AssuranceFactsShowcase } from "@/components/AssuranceFactsShowcase";
 import { getGradeMarkdown } from "@/lib/grade-md";
 import { LEVEL_META, RUBRIC, SAMPLE_SUBMISSION, type DepthLevelCode } from "@/lib/spec";
 
@@ -52,6 +53,9 @@ export default function HomePage() {
           </a>
         </div>
       </section>
+
+      {/* ASSURANCE FACTS DUAL-GRAPHIC SHOWCASE */}
+      <AssuranceFactsShowcase />
 
       {/* TWO AXES: OPINION x DEPTH */}
       <section className="panel" id="rubric">

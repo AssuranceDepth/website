@@ -10,6 +10,8 @@ export interface RenderLabelOptions {
   title?: string;
   aggregates?: BenchmarkAggregates | null;
   placement?: SingleReportBenchmarkView | null;
+  /** Marks benchmark bands/ticks with `*` when rendered as an illustrative homepage preview. */
+  illustrative?: boolean;
 }
 
 const DIM_META: Array<{
@@ -205,6 +207,7 @@ export function renderAssuranceFactsSvg(
   const cappedBy = canon.cappedBy;
   const agg = options.aggregates ?? null;
   const placement = options.placement ?? null;
+  const star = options.illustrative ? "*" : "";
 
   const hasLiveBench = Boolean(
     agg &&
@@ -281,7 +284,7 @@ export function renderAssuranceFactsSvg(
 
   let benchLine = "Absolute score · Live %iles unlock at n=25";
   if (hasLiveBench && placement?.score_percentile_overall != null && agg?.overall_median_score != null) {
-    benchLine = `${ordinal(placement.score_percentile_overall)} %ile (vs. P50: ${agg.overall_median_score})`;
+    benchLine = `${ordinal(placement.score_percentile_overall)} %ile${star} (vs. P50: ${agg.overall_median_score})`;
   } else if (agg && !agg.overall_unlocked) {
     benchLine = `Founding pool: ${agg.total_reports}/${agg.overall_unlock_threshold} reports`;
   }
@@ -314,7 +317,7 @@ export function renderAssuranceFactsSvg(
     `<text x="${L}" y="${y + 9}" class="mono" fill="var(--ad-muted)" font-size="9.5" letter-spacing="0.4">DIMENSION (ABSOLUTE SCORE)</text>`
   );
   parts.push(
-    `<text x="${R}" y="${y + 9}" text-anchor="end" class="mono" fill="var(--ad-muted)" font-size="9.5" letter-spacing="0.4">${hasLiveBench ? "SCORE · BENCHMARK" : "SCORE / MAX"}</text>`
+    `<text x="${R}" y="${y + 9}" text-anchor="end" class="mono" fill="var(--ad-muted)" font-size="9.5" letter-spacing="0.4">${hasLiveBench ? `SCORE · BENCHMARK${star}` : "SCORE / MAX"}</text>`
   );
   y += 16;
 
@@ -341,7 +344,7 @@ export function renderAssuranceFactsSvg(
     const pctVal = hasLiveBench ? placement?.dimension_percentiles?.[dim.id] ?? null : null;
     if (pctVal != null) {
       parts.push(
-        `<text x="${R}" y="${y + 13}" text-anchor="end" class="mono" fill="var(--ad-fg)" font-size="11.5" font-weight="700">${score}/${dim.max}<tspan fill="var(--ad-muted)" font-weight="400">  P${pctVal}</tspan></text>`
+        `<text x="${R}" y="${y + 13}" text-anchor="end" class="mono" fill="var(--ad-fg)" font-size="11.5" font-weight="700">${score}/${dim.max}<tspan fill="var(--ad-muted)" font-weight="400">  P${pctVal}${star}</tspan></text>`
       );
     } else {
       parts.push(
@@ -414,14 +417,14 @@ export function renderAssuranceFactsSvg(
 
   if (hasLiveBench) {
     parts.push(`<rect x="${lx}" y="${y - 7}" width="10" height="7" rx="1.5" fill="var(--ad-band)"/>`);
-    parts.push(`<text x="${lx + 14}" y="${y}" fill="var(--ad-muted)" font-size="9.5">P25–P75</text>`);
-    lx += 68;
+    parts.push(`<text x="${lx + 14}" y="${y}" fill="var(--ad-muted)" font-size="9.5">P25–P75${star}</text>`);
+    lx += 70;
 
     parts.push(
       `<line x1="${lx + 2}" y1="${y - 8}" x2="${lx + 2}" y2="${y + 1}" stroke="var(--ad-tick)" stroke-width="2"/>`
     );
-    parts.push(`<text x="${lx + 9}" y="${y}" fill="var(--ad-muted)" font-size="9.5">Median</text>`);
-    lx += 54;
+    parts.push(`<text x="${lx + 9}" y="${y}" fill="var(--ad-muted)" font-size="9.5">Median${star}</text>`);
+    lx += 58;
   }
 
   parts.push(
