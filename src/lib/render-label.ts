@@ -449,8 +449,8 @@ export function renderAssuranceFactsSvg(
   const segs = [
     { pct: pm.inquiry_only_pct, color: "#ef4444", label: `Inq ${pm.inquiry_only_pct}%` },
     { pct: pm.screenshot_policy_pct, color: "#f59e0b", label: `Shot/Pol ${pm.screenshot_policy_pct}%` },
-    { pct: pm.primary_log_pct, color: "#2563eb", label: `Logs/Cfg ${pm.primary_log_pct}%` },
-    { pct: pm.obs_reperform_pct, color: "#16a34a", label: `Obs/Rep ${pm.obs_reperform_pct}%` },
+    { pct: pm.primary_log_pct, color: "#65a30d", label: `Logs/Cfg ${pm.primary_log_pct}%` },
+    { pct: pm.obs_reperform_pct, color: "#15803d", label: `Obs/Rep ${pm.obs_reperform_pct}%` },
   ];
 
   const clipId = "ad-mix-clip";
@@ -521,7 +521,7 @@ export function renderAssuranceFactsSvg(
   );
   y += 16;
   parts.push(
-    `<text x="${L}" y="${y}" class="mono" fill="var(--ad-muted)" font-size="8.8">assurancedepth.org · Open Standard · Grades report, not CPA firm</text>`
+    `<text x="${L}" y="${y}" class="mono" fill="var(--ad-muted)" font-size="8.8">assurancefacts.org · Open Standard · Grades report, not CPA firm</text>`
   );
 
   const H = y + 14;
@@ -613,7 +613,7 @@ export function renderPolarSvg(
   }
 
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Assurance Depth Polar Profile">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Assurance Facts Polar Profile">`,
     buildThemeStyle(theme),
     ...parts,
     `</svg>`,

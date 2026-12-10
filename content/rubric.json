@@ -1,8 +1,9 @@
 {
-  "standard": "Assurance Depth",
+  "standard": "Assurance Facts",
   "rubric_version": "1.0.0",
-  "benchmark_schema": "assurance-depth.benchmark.v1",
-  "website": "https://assurancedepth.org",
+  "benchmark_schema": "assurance-facts.benchmark.v1",
+  "benchmark_schema_aliases": ["assurance-depth.benchmark.v1"],
+  "website": "https://assurancefacts.org",
   "repository": "https://github.com/AssuranceDepth/assurance-depth",
   "authority_basis": "AICPA SSAE 18 / AT-C Section 205 & 2017 Trust Services Criteria (with 2022 Revised Points of Focus)",
   "max_score": 100,
@@ -155,6 +156,13 @@
     "support_ops",
     "other"
   ],
+  "org_size_bands": [
+    "1_25",
+    "26_100",
+    "101_500",
+    "500_plus",
+    "unknown"
+  ],
   "allowed_criteria": [
     "security",
     "availability",
@@ -174,6 +182,10 @@
     "capped_by",
     "dimensions",
     "procedure_mix"
+  ],
+  "benchmark_submission_optional_keys": [
+    "org_size_band",
+    "report_year"
   ],
   "procedure_mix_allowed_keys": [
     "total_tests",

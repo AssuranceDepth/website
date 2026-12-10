@@ -71,7 +71,7 @@ const PROFILES: ShowcaseProfile[] = [
       },
     ],
     submission: {
-      schema: "assurance-depth.benchmark.v1",
+      schema: "assurance-facts.benchmark.v1",
       rubric_version: "1.0.0",
       report_type: "soc2_type2",
       observation_window_days: 365,
@@ -136,7 +136,7 @@ const PROFILES: ShowcaseProfile[] = [
       },
     ],
     submission: {
-      schema: "assurance-depth.benchmark.v1",
+      schema: "assurance-facts.benchmark.v1",
       rubric_version: "1.0.0",
       report_type: "soc2_type2",
       observation_window_days: 365,
@@ -207,7 +207,7 @@ const PROFILES: ShowcaseProfile[] = [
       },
     ],
     submission: {
-      schema: "assurance-depth.benchmark.v1",
+      schema: "assurance-facts.benchmark.v1",
       rubric_version: "1.0.0",
       report_type: "soc2_type2",
       observation_window_days: 365,

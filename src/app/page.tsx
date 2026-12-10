@@ -21,14 +21,14 @@ export default function HomePage() {
           A SOC 2 opinion tells you <em>if</em> it passed.
           <br />
           <span className="dim">
-            Assurance Depth tells you <em>how deeply</em> it was tested.
+            Assurance Facts tells you <em>how deeply</em> it was tested.
           </span>
         </h1>
         <p className="subhead">
-          An open, vendor-neutral rubric (<code>D1</code>–<code>D4</code>) and downloadable
-          tooling that runs inside <strong>your own approved AI or agent</strong> (or a local
-          model)—so security teams can match report depth to vendor risk with zero PDFs or
-          report text ever uploaded to AssuranceDepth.org.
+          An open, vendor-neutral Nutrition Label standard (Depth <code>D1</code>–<code>D4</code>)
+          and downloadable tooling that runs inside <strong>your own approved AI or agent</strong>{" "}
+          (or a local model)—so security teams can match report depth to vendor risk with zero
+          PDFs or report text ever uploaded to AssuranceFacts.org.
         </p>
         <div className="cta-row">
           <CopyPromptButton promptText={gradeMd} />
@@ -63,8 +63,8 @@ export default function HomePage() {
         <h2>Compliance isn&apos;t binary. Vendor risk isn&apos;t either.</h2>
         <p className="subhead">
           Every SOC 2 cover letter looks identical: <em>&ldquo;Unqualified Opinion.&rdquo;</em>{" "}
-          <strong>Assurance Depth</strong> adds a second, objective axis beside the CPA&apos;s
-          opinion—measuring evidence density so TPRM teams can match depth to vendor
+          <strong>Assurance Facts</strong> adds a second, objective axis beside the CPA&apos;s
+          opinion—measuring evidence depth so TPRM teams can match rigor to vendor
           criticality. <strong>D2</strong> is a valid, AICPA-compliant sampled Type II audit.
         </p>
 
@@ -171,9 +171,11 @@ export default function HomePage() {
             Claude, ChatGPT, or Gemini workspace alongside any SOC 2 PDF.
           </p>
           <p className="muted small" style={{ margin: 0 }}>
-            Produces a cited <code>D1</code>–<code>D4</code> brief, Section 4 procedure mix,
-            top concrete gaps, copy-paste vendor follow-up questions, and a stripped 25-line
-            benchmark JSON block.
+            Leads immediately with an <strong>Assurance Facts</strong> visual (Nutrition Label +
+            6-Axis Polar Profile in Artifact/Canvas/HTML-capable chats, or a compact Unicode card
+            in plain text), followed by the cited <code>D1</code>–<code>D4</code> brief, Section
+            4 procedure mix, top concrete gaps, copy-paste vendor follow-up questions, and a
+            stripped 25-line benchmark JSON block.
           </p>
         </div>
 
@@ -206,10 +208,10 @@ export default function HomePage() {
         <div className="eyebrow">GIVE-TO-GET BENCHMARK · NDA-SAFE BY CONSTRUCTION</div>
         <h2>See how a report stacks up—without sharing a single word of it.</h2>
         <p className="subhead">
-          Grading is always free and sends zero data to AssuranceDepth.org. To unlock live
-          industry percentiles (overall, by vendor category, and per dimension), submit{" "}
-          <strong>only</strong> the 11 allowlisted numeric/categorical fields below. Any
-          unrecognized key is rejected fail-closed.
+          Grading is always free and sends zero data to AssuranceFacts.org. To unlock live
+          industry percentiles (overall, by category, org size band, window tier, scope tier,
+          and report year), submit <strong>only</strong> the strictly allowlisted
+          numeric/categorical fields below. Any unrecognized key is rejected fail-closed.
         </p>
 
         <div className="two-col">
@@ -217,8 +219,9 @@ export default function HomePage() {
             <h3>What IS submitted (~25 lines)</h3>
             <p className="muted small" style={{ margin: "0 0 12px 0" }}>
               Schema version, report type, observation window days, in-scope criteria, coarse
-              vendor category, Depth Level, total score, floor caps, 6 integer dimension
-              scores, and 7 aggregate Section 4 counts/percentages.
+              vendor category, optional org size band &amp; report year, Depth Level, total
+              score, floor caps, 6 integer dimension scores, and 7 aggregate Section 4
+              counts/percentages.
             </p>
             <h3>What is NEVER submitted (hard-blocked)</h3>
             <p className="muted small" style={{ margin: "0 0 14px 0" }}>
@@ -236,19 +239,19 @@ export default function HomePage() {
 
       {/* MANIFESTO */}
       <section className="panel" id="manifesto">
-        <div className="eyebrow">MANIFESTO · WHY WE STARTED ASSURANCE DEPTH</div>
+        <div className="eyebrow">MANIFESTO · WHY WE STARTED ASSURANCE FACTS</div>
         <h2>Why the SOC 2 Cover Letter Isn&apos;t Enough</h2>
         <p className="subhead">
           Every week, security teams sign an NDA, open a 110-page SOC 2 Type II PDF, skim for{" "}
           <em>&ldquo;unqualified,&rdquo;</em> and hope nothing critical is buried on page 74.
           Behind identical cover letters hide vastly different audits—one backed by verified
           populations and primary system logs, another by static screenshots and unverified
-          CSVs. Assurance Depth makes evidence rigor legible through four principles:
+          CSVs. Assurance Facts makes evidence rigor legible through four principles:
         </p>
         <div className="principle">
           <strong>1. Grade the evidence, never the firm.</strong>
           <span>
-            Assurance Depth scores the documented procedures inside a specific report. It
+            Assurance Facts scores the documented procedures inside a specific report. It
             never ranks, endorses, or disparages CPA firms.
           </span>
         </div>
@@ -274,8 +277,8 @@ export default function HomePage() {
           <span>
             NDA reports stay strictly inside your own approved AI environment (or local
             model)—no new SaaS vendor, no account, and zero PDFs ever touch
-            AssuranceDepth.org. The optional benchmark enforces a strict 11-key numeric
-            allowlist.
+            AssuranceFacts.org. The optional benchmark enforces a strict numeric/categorical
+            key allowlist.
           </span>
         </div>
       </section>
@@ -291,8 +294,8 @@ export default function HomePage() {
           independent security leaders, TPRM practitioners, GRC engineers, and assurance
           professionals. No proprietary tool is required to reach <code>D3</code> or{" "}
           <code>D4</code>. Questions or v1.0 review notes:{" "}
-          <a href="mailto:hello@assurancedepth.org" style={{ textDecoration: "underline" }}>
-            hello@assurancedepth.org
+          <a href="mailto:hello@assurancefacts.org" style={{ textDecoration: "underline" }}>
+            hello@assurancefacts.org
           </a>
           .
         </p>

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AssuranceDepth.org — Open AICPA AT-C 205-grounded SOC 2 evidence depth standard, instant chat prompt, and NDA-safe give-to-get benchmark.",
+  "description": "AssuranceFacts.org — Open AICPA AT-C 205-grounded Nutrition Label standard (Depth D1–D4), instant chat prompt, and NDA-safe give-to-get benchmark.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

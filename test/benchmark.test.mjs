@@ -26,7 +26,7 @@ const { renderAssuranceFactsSvg, renderPolarSvg } = await import(
 );
 
 const VALID_SAMPLE = {
-  schema: "assurance-depth.benchmark.v1",
+  schema: "assurance-facts.benchmark.v1",
   rubric_version: "1.0.0",
   report_type: "soc2_type2",
   observation_window_days: 365,
@@ -54,15 +54,32 @@ const VALID_SAMPLE = {
   },
 };
 
-test("content/rubric.json and content/grade.md are synced with neutral D1-D4 labels", () => {
-  assert.equal(rubric.standard, "Assurance Depth");
-  assert.equal(rubric.benchmark_schema, "assurance-depth.benchmark.v1");
+test("content/rubric.json and content/grade*.md are synced, neutral, and lead with Assurance Facts visual", () => {
+  assert.equal(rubric.standard, "Assurance Facts");
+  assert.equal(rubric.benchmark_schema, "assurance-facts.benchmark.v1");
   const d1 = rubric.levels.find((l) => l.level === "D1");
   const d3 = rubric.levels.find((l) => l.level === "D3");
   assert.equal(d1.label, "Baseline / Point-in-Time");
   assert.equal(d3.label, "High-Signal");
   assert.match(gradeMd, /D1 — Baseline \/ Point-in-Time/);
   assert.match(gradeMd, /D3 — High-Signal:/);
+  assert.match(
+    gradeMd,
+    /Want me to submit this anonymized JSON to AssuranceFacts\.org to benchmark it\?/,
+  );
+  assert.ok(
+    gradeMd.includes("curl -sSL -X POST https://assurancefacts.org/api/v1/benchmark/submit"),
+  );
+  assert.match(gradeMd, /Do NOT open a browser/);
+
+  for (const file of ["grade.md", "grade-hipaa.md", "grade-pentest.md", "grade-trust-center.md"]) {
+    const md = fs.readFileSync(path.join(ROOT, "content", file), "utf8");
+    assert.match(
+      md,
+      /## Required Output Format[\s\S]*?1\. \*\*Assurance Facts Visual \(First in Your Response\):\*\*/,
+      `content/${file} must lead Required Output Format with Assurance Facts visual first`,
+    );
+  }
 });
 
 test("validateSubmitEnvelope accepts canonical single_report and bare object", () => {
@@ -78,6 +95,34 @@ test("validateSubmitEnvelope accepts canonical single_report and bare object", (
   const bareRes = validateSubmitEnvelope(VALID_SAMPLE);
   assert.equal(bareRes.ok, true);
   assert.equal(bareRes.items.length, 1);
+
+  // Legacy assurance-depth.benchmark.v1 schema alias remains accepted for backwards compatibility
+  const legacySchemaRes = validateSubmitEnvelope({
+    ...VALID_SAMPLE,
+    schema: "assurance-depth.benchmark.v1",
+  });
+  assert.equal(legacySchemaRes.ok, true);
+  assert.equal(legacySchemaRes.items[0].submission.schema, "assurance-facts.benchmark.v1");
+
+  // Optional cohort fields (org_size_band, report_year) validate and preserve cleanly
+  const enrichedRes = validateSubmitEnvelope({
+    ...VALID_SAMPLE,
+    org_size_band: "1_25",
+    report_year: 2025,
+  });
+  assert.equal(enrichedRes.ok, true);
+  assert.equal(enrichedRes.items[0].submission.org_size_band, "1_25");
+  assert.equal(enrichedRes.items[0].submission.report_year, 2025);
+
+  // Invalid optional cohort fields fail closed
+  assert.equal(
+    validateSubmitEnvelope({ ...VALID_SAMPLE, org_size_band: "7_people" }).ok,
+    false,
+  );
+  assert.equal(
+    validateSubmitEnvelope({ ...VALID_SAMPLE, report_year: 1995 }).ok,
+    false,
+  );
 });
 
 test("validateSubmitEnvelope blocks NDA leakage fail-closed on unknown keys", () => {
@@ -172,6 +217,10 @@ test("cold-start benchmark thresholds stay locked below n=25 / category n=15 and
   const unlockedPool = Array.from({ length: OVERALL_UNLOCK_THRESHOLD }, (_, i) => ({
     ...VALID_SAMPLE,
     vendor_category: i < CATEGORY_UNLOCK_THRESHOLD ? "devtools_infra" : "ai_llm",
+    org_size_band: i < CATEGORY_UNLOCK_THRESHOLD ? "1_25" : "26_100",
+    report_year: i < CATEGORY_UNLOCK_THRESHOLD ? 2025 : 2026,
+    observation_window_days: i < CATEGORY_UNLOCK_THRESHOLD ? 365 : 183,
+    criteria_in_scope: i < CATEGORY_UNLOCK_THRESHOLD ? ["security", "availability"] : ["security"],
     total_score: 50 + (i % 20),
   }));
   const agg = computeAggregates(unlockedPool);
@@ -181,7 +230,11 @@ test("cold-start benchmark thresholds stay locked below n=25 / category n=15 and
   assert.ok(agg.dimension_p25 && typeof agg.dimension_p25.testing_depth === "number");
   assert.ok(agg.dimension_p75 && typeof agg.dimension_p75.testing_depth === "number");
 
-  const devtoolsPlacement = computeSinglePlacement(unlockedPool, VALID_SAMPLE);
+  const devtoolsPlacement = computeSinglePlacement(unlockedPool, {
+    ...VALID_SAMPLE,
+    org_size_band: "1_25",
+    report_year: 2025,
+  });
   assert.equal(devtoolsPlacement.category_unlocked, true);
   assert.ok(typeof devtoolsPlacement.score_percentile_overall === "number");
   assert.ok(typeof devtoolsPlacement.score_percentile_category === "number");
@@ -189,13 +242,31 @@ test("cold-start benchmark thresholds stay locked below n=25 / category n=15 and
     devtoolsPlacement.dimension_percentiles &&
       typeof devtoolsPlacement.dimension_percentiles.testing_depth === "number"
   );
+  assert.equal(devtoolsPlacement.cohorts?.org_size?.key, "1_25");
+  assert.equal(devtoolsPlacement.cohorts?.org_size?.unlocked, true);
+  assert.equal(devtoolsPlacement.cohorts?.window_tier?.key, "annual_type2");
+  assert.equal(devtoolsPlacement.cohorts?.window_tier?.unlocked, true);
+  assert.equal(devtoolsPlacement.cohorts?.scope_tier?.key, "multi_tsc");
+  assert.equal(devtoolsPlacement.cohorts?.scope_tier?.unlocked, true);
+  assert.equal(devtoolsPlacement.cohorts?.report_year?.key, "2025");
+  assert.equal(devtoolsPlacement.cohorts?.report_year?.unlocked, true);
 
   const aiPlacement = computeSinglePlacement(unlockedPool, {
     ...VALID_SAMPLE,
     vendor_category: "ai_llm",
+    org_size_band: "unknown",
+    observation_window_days: 183,
+    criteria_in_scope: ["security"],
   });
   assert.equal(aiPlacement.category_unlocked, false);
   assert.equal(aiPlacement.score_percentile_category, null);
+  assert.equal(aiPlacement.cohorts?.org_size, null);
+  assert.equal(aiPlacement.cohorts?.report_year, null);
+  assert.equal(aiPlacement.cohorts?.window_tier?.key, "short_type2");
+  assert.equal(aiPlacement.cohorts?.window_tier?.sample_size, 10);
+  assert.equal(aiPlacement.cohorts?.window_tier?.unlocked, false);
+  assert.equal(aiPlacement.cohorts?.scope_tier?.key, "security_only");
+  assert.equal(aiPlacement.cohorts?.scope_tier?.sample_size, 10);
 
   const portfolio = computePortfolioSummary(unlockedPool.slice(0, 5));
   assert.equal(portfolio.count, 5);

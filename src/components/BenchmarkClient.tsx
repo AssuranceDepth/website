@@ -61,7 +61,7 @@ export function BenchmarkClient({
     if (!trimmed) {
       return {
         ok: false as const,
-        error: "Paste an assurance-depth.benchmark.v1 JSON object (or array) above.",
+        error: "Paste an assurance-facts.benchmark.v1 JSON object (or array) above.",
       };
     }
     try {
@@ -133,12 +133,12 @@ export function BenchmarkClient({
     <>
       <section className="panel">
         <div className="eyebrow">GIVE-TO-GET · NDA-SAFE BY CONSTRUCTION</div>
-        <h1>Benchmark &amp; Visualize an Assurance Depth Grade</h1>
+        <h1>Benchmark &amp; Visualize an Assurance Facts Grade</h1>
         <p className="subhead">
-          Paste one <code>assurance-depth.benchmark.v1</code> JSON object (or a JSON array for
+          Paste one <code>assurance-facts.benchmark.v1</code> JSON object (or a JSON array for
           a vendor portfolio) from <code>/grade.md</code> or the local Skill. Anything outside
-          the 11 allowlisted metadata fields is blocked fail-closed in your browser and on the
-          server.
+          the strictly allowlisted metadata fields is blocked fail-closed in your browser and on
+          the server.
         </p>
 
         <textarea
@@ -185,7 +185,7 @@ export function BenchmarkClient({
             <strong>Privacy &amp; Schema Check Passed:</strong>{" "}
             {precheck.mode === "single_report" ? (
               <>
-                1 report · 11/11 allowlisted keys · zero PII/NDA fields · canonical{" "}
+                1 report · all keys allowlisted · zero PII/NDA fields · canonical{" "}
                 <code>
                   {precheck.items[0].computed_depth_level} (
                   {precheck.items[0].submission.total_score}/100)
@@ -294,30 +294,57 @@ export function BenchmarkClient({
               </p>
             )}
 
-            <p className="muted small" style={{ margin: 0 }}>
-              Category (
-              <strong>
-                {VENDOR_CATEGORY_LABELS[result.placement.category] ||
-                  result.placement.category}
-              </strong>
-              ):{" "}
-              {result.placement.category_unlocked ? (
-                <>
-                  <strong>{result.placement.score_percentile_category}th percentile</strong>{" "}
-                  (category median <code>{result.placement.category_median_score}/100</code>,{" "}
-                  <code>n = {result.placement.category_sample_size}</code>).
-                </>
-              ) : (
-                <>
-                  Building category baseline (<code>{result.placement.category_sample_size}</code>
-                  /<code>{result.aggregates.category_unlock_threshold}</code> reports required
-                  for category percentiles).
-                </>
-              )}
-              {" · "}
+            <p className="muted small" style={{ margin: "0 0 8px 0" }}>
               Recommended vendor risk fit:{" "}
               <strong>{LEVEL_META[result.verified.depth_level].riskFit}</strong>.
             </p>
+
+            <div className="kv-list" style={{ display: "grid", gap: 4 }}>
+              {(result.placement.cohorts
+                ? [
+                    { name: "Category", cohort: result.placement.cohorts.category },
+                    ...(result.placement.cohorts.org_size
+                      ? [{ name: "Org Size", cohort: result.placement.cohorts.org_size }]
+                      : []),
+                    { name: "Window Tier", cohort: result.placement.cohorts.window_tier },
+                    { name: "Scope Tier", cohort: result.placement.cohorts.scope_tier },
+                    ...(result.placement.cohorts.report_year
+                      ? [{ name: "Report Year", cohort: result.placement.cohorts.report_year }]
+                      : []),
+                  ]
+                : [
+                    {
+                      name: "Category",
+                      cohort: {
+                        key: result.placement.category,
+                        label:
+                          VENDOR_CATEGORY_LABELS[result.placement.category] ||
+                          result.placement.category,
+                        sample_size: result.placement.category_sample_size,
+                        unlock_threshold: result.aggregates.category_unlock_threshold,
+                        unlocked: result.placement.category_unlocked,
+                        median_score: result.placement.category_median_score,
+                        score_percentile: result.placement.score_percentile_category,
+                      },
+                    },
+                  ]
+              ).map(({ name, cohort }) => (
+                <div className="muted small" key={`${name}-${cohort.key}`}>
+                  {name} (<strong>{cohort.label}</strong>):{" "}
+                  {cohort.unlocked ? (
+                    <>
+                      <strong>{cohort.score_percentile}th percentile</strong> (median{" "}
+                      <code>{cohort.median_score}/100</code>, <code>n = {cohort.sample_size}</code>)
+                    </>
+                  ) : (
+                    <>
+                      building baseline (<code>{cohort.sample_size}</code>/
+                      <code>{cohort.unlock_threshold}</code> reports)
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}

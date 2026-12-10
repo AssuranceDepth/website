@@ -17,7 +17,7 @@ export function SiteHeader({ active }: { active: "home" | "benchmark" }) {
     <header className="topbar">
       <Link href="/" className="brand">
         <BrandMark />
-        <span>Assurance Depth</span>
+        <span>Assurance Facts</span>
         <span className="version-tag">v{RUBRIC.rubric_version}</span>
       </Link>
       <nav className="nav" aria-label="Primary">
@@ -50,13 +50,13 @@ export function SiteFooter() {
   return (
     <footer className="footer">
       <div>
-        <strong>Assurance Depth</strong> · Rubric <code>CC BY-SA 4.0</code> · Tooling{" "}
+        <strong>Assurance Facts</strong> · Rubric <code>CC BY-SA 4.0</code> · Tooling{" "}
         <code>MIT</code>
       </div>
       <div>
         Initiated by Gimble · Open v1.0 standard ·{" "}
-        <a href="mailto:hello@assurancedepth.org">
-          <code>hello@assurancedepth.org</code>
+        <a href="mailto:hello@assurancefacts.org">
+          <code>hello@assurancefacts.org</code>
         </a>
       </div>
     </footer>

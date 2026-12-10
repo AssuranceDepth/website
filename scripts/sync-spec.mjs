@@ -12,7 +12,13 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT_DIR = path.resolve(__dirname, "..", "content");
 const BASE_URL = "https://raw.githubusercontent.com/AssuranceDepth/assurance-depth/main";
-const FILES = ["rubric.json", "grade.md"];
+const FILES = [
+  "rubric.json",
+  "grade.md",
+  "grade-hipaa.md",
+  "grade-pentest.md",
+  "grade-trust-center.md",
+];
 
 const localIdx = process.argv.indexOf("--local");
 const localDir = localIdx !== -1 ? process.argv[localIdx + 1] : null;

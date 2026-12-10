@@ -1,8 +1,36 @@
-import type { DepthLevelCode } from "./spec.ts";
+import {
+  ORG_SIZE_BAND_LABELS,
+  SCOPE_TIER_LABELS,
+  VENDOR_CATEGORY_LABELS,
+  WINDOW_TIER_LABELS,
+  type DepthLevelCode,
+} from "./spec.ts";
 import type { BenchmarkSubmission, DimensionsMap } from "./validate.ts";
 
 export const OVERALL_UNLOCK_THRESHOLD = 25;
 export const CATEGORY_UNLOCK_THRESHOLD = 15;
+export const COHORT_UNLOCK_THRESHOLD = CATEGORY_UNLOCK_THRESHOLD;
+
+export type WindowTierCode = "type1" | "short_type2" | "annual_type2";
+export type ScopeTierCode = "security_only" | "multi_tsc";
+
+export interface CohortPlacement {
+  key: string;
+  label: string;
+  sample_size: number;
+  unlock_threshold: number;
+  unlocked: boolean;
+  median_score: number | null;
+  score_percentile: number | null;
+}
+
+export interface CohortPlacements {
+  category: CohortPlacement;
+  org_size: CohortPlacement | null;
+  window_tier: CohortPlacement;
+  scope_tier: CohortPlacement;
+  report_year: CohortPlacement | null;
+}
 
 export interface DepthDistribution {
   D1: number;
@@ -31,6 +59,7 @@ export interface SingleReportBenchmarkView {
   category_unlocked: boolean;
   category_median_score: number | null;
   score_percentile_category: number | null;
+  cohorts?: CohortPlacements;
 }
 
 export interface PortfolioSummaryView {
@@ -127,13 +156,90 @@ export function computeAggregates(pool: BenchmarkSubmission[]): BenchmarkAggrega
   };
 }
 
+export function classifyWindowTier(sub: Pick<BenchmarkSubmission, "report_type" | "observation_window_days">): WindowTierCode {
+  if (sub.report_type === "soc2_type1") return "type1";
+  return sub.observation_window_days >= 300 ? "annual_type2" : "short_type2";
+}
+
+export function classifyScopeTier(sub: Pick<BenchmarkSubmission, "criteria_in_scope">): ScopeTierCode {
+  return sub.criteria_in_scope.length === 1 && sub.criteria_in_scope[0] === "security"
+    ? "security_only"
+    : "multi_tsc";
+}
+
+function buildCohortPlacement(
+  items: BenchmarkSubmission[],
+  targetScore: number,
+  key: string,
+  label: string
+): CohortPlacement {
+  const unlocked = items.length >= COHORT_UNLOCK_THRESHOLD;
+  return {
+    key,
+    label,
+    sample_size: items.length,
+    unlock_threshold: COHORT_UNLOCK_THRESHOLD,
+    unlocked,
+    median_score: unlocked ? median(items.map((i) => i.total_score)) : null,
+    score_percentile: unlocked
+      ? percentileRank(
+          items.map((i) => i.total_score),
+          targetScore
+        )
+      : null,
+  };
+}
+
 export function computeSinglePlacement(
   pool: BenchmarkSubmission[],
   target: BenchmarkSubmission
 ): SingleReportBenchmarkView {
   const overallUnlocked = pool.length >= OVERALL_UNLOCK_THRESHOLD;
   const catItems = pool.filter((p) => p.vendor_category === target.vendor_category);
-  const catUnlocked = catItems.length >= CATEGORY_UNLOCK_THRESHOLD;
+  const categoryCohort = buildCohortPlacement(
+    catItems,
+    target.total_score,
+    target.vendor_category,
+    VENDOR_CATEGORY_LABELS[target.vendor_category] || target.vendor_category
+  );
+
+  const windowKey = classifyWindowTier(target);
+  const windowItems = pool.filter((p) => classifyWindowTier(p) === windowKey);
+  const windowCohort = buildCohortPlacement(
+    windowItems,
+    target.total_score,
+    windowKey,
+    WINDOW_TIER_LABELS[windowKey] || windowKey
+  );
+
+  const scopeKey = classifyScopeTier(target);
+  const scopeItems = pool.filter((p) => classifyScopeTier(p) === scopeKey);
+  const scopeCohort = buildCohortPlacement(
+    scopeItems,
+    target.total_score,
+    scopeKey,
+    SCOPE_TIER_LABELS[scopeKey] || scopeKey
+  );
+
+  const orgSizeCohort =
+    target.org_size_band && target.org_size_band !== "unknown"
+      ? buildCohortPlacement(
+          pool.filter((p) => p.org_size_band === target.org_size_band),
+          target.total_score,
+          target.org_size_band,
+          ORG_SIZE_BAND_LABELS[target.org_size_band] || target.org_size_band
+        )
+      : null;
+
+  const reportYearCohort =
+    typeof target.report_year === "number"
+      ? buildCohortPlacement(
+          pool.filter((p) => p.report_year === target.report_year),
+          target.total_score,
+          String(target.report_year),
+          `${target.report_year} reports`
+        )
+      : null;
 
   return {
     score_percentile_overall: overallUnlocked
@@ -171,15 +277,17 @@ export function computeSinglePlacement(
         }
       : null,
     category: target.vendor_category,
-    category_sample_size: catItems.length,
-    category_unlocked: catUnlocked,
-    category_median_score: catUnlocked ? median(catItems.map((p) => p.total_score)) : null,
-    score_percentile_category: catUnlocked
-      ? percentileRank(
-          catItems.map((p) => p.total_score),
-          target.total_score
-        )
-      : null,
+    category_sample_size: categoryCohort.sample_size,
+    category_unlocked: categoryCohort.unlocked,
+    category_median_score: categoryCohort.median_score,
+    score_percentile_category: categoryCohort.score_percentile,
+    cohorts: {
+      category: categoryCohort,
+      org_size: orgSizeCohort,
+      window_tier: windowCohort,
+      scope_tier: scopeCohort,
+      report_year: reportYearCohort,
+    },
   };
 }
 

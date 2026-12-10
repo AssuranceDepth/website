@@ -37,6 +37,7 @@ export interface RubricSpec {
   standard: string;
   rubric_version: string;
   benchmark_schema: string;
+  benchmark_schema_aliases?: string[];
   website: string;
   repository: string;
   authority_basis: string;
@@ -44,8 +45,10 @@ export interface RubricSpec {
   dimensions: RubricDimension[];
   levels: RubricLevel[];
   vendor_categories: string[];
+  org_size_bands: string[];
   allowed_criteria: string[];
   benchmark_submission_allowed_keys: string[];
+  benchmark_submission_optional_keys: string[];
   procedure_mix_allowed_keys: string[];
 }
 
@@ -106,16 +109,37 @@ export const VENDOR_CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
+export const ORG_SIZE_BAND_LABELS: Record<string, string> = {
+  "1_25": "1–25 employees",
+  "26_100": "26–100 employees",
+  "101_500": "101–500 employees",
+  "500_plus": "500+ employees",
+  unknown: "Undisclosed size",
+};
+
+export const WINDOW_TIER_LABELS: Record<string, string> = {
+  type1: "SOC 2 Type I (Point-in-Time)",
+  short_type2: "Short Type II (< 300d)",
+  annual_type2: "Annual Type II (≥ 300d)",
+};
+
+export const SCOPE_TIER_LABELS: Record<string, string> = {
+  security_only: "Security Only (1 TSC)",
+  multi_tsc: "Multi-Criteria (2+ TSC)",
+};
+
 export const SAMPLE_SUBMISSION = {
-  schema: "assurance-depth.benchmark.v1",
+  schema: "assurance-facts.benchmark.v1",
   rubric_version: "1.0.0",
   report_type: "soc2_type2",
   observation_window_days: 365,
   criteria_in_scope: ["security", "availability"],
   vendor_category: "devtools_infra",
+  org_size_band: "26_100",
+  report_year: 2025,
   depth_level: "D2",
   total_score: 58,
-  capped_by: ["population_completeness"],
+  capped_by: [],
   dimensions: {
     testing_depth: 14,
     population_completeness: 7,

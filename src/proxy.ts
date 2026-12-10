@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const APEX_HOST = "assurancedepth.org";
+const APEX_HOST = "assurancefacts.org";
 
 function getHost(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-host");
@@ -20,14 +20,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Permanently route assurancedepth.com and preview.assurancedepth.org -> assurancedepth.org
-  // (Let Vercel handle www.assurancedepth.org <-> assurancedepth.org so it can never loop.)
+  // Permanently route secondary/legacy domains -> assurancefacts.org using 308
+  // (308 preserves POST for /api/v1/benchmark/submit; Vercel handles www <-> apex and
+  // assurancedepth.org -> assurancefacts.org once DNS is verified so it can never loop.)
   if (
+    host === "assurancefacts.com" ||
+    host === "www.assurancefacts.com" ||
     host === "assurancedepth.com" ||
     host === "www.assurancedepth.com" ||
     host === "preview.assurancedepth.org"
   ) {
-    return NextResponse.redirect(`https://${APEX_HOST}${pathname}${search}`, 301);
+    return NextResponse.redirect(`https://${APEX_HOST}${pathname}${search}`, 308);
   }
 
   return NextResponse.next();

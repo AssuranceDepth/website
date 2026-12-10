@@ -99,7 +99,7 @@ export function AssuranceFactsCard({
     const text =
       kind === "svg"
         ? activeSvg
-        : `<!-- Assurance Depth v${submission.rubric_version} (${canon.level} · ${submission.total_score}/100) -->\n<figure style="margin:0;max-width:420px;">\n${labelSvg}\n</figure>`;
+        : `<!-- Assurance Facts v${submission.rubric_version} (${canon.level} · ${submission.total_score}/100) -->\n<figure style="margin:0;max-width:420px;">\n${labelSvg}\n</figure>`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(kind);

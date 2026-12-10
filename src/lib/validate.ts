@@ -19,13 +19,21 @@ export interface ProcedureMix {
   exceptions_count: number;
 }
 
+export type OrgSizeBand = "1_25" | "26_100" | "101_500" | "500_plus" | "unknown";
+
+export type BenchmarkSchemaId =
+  | "assurance-facts.benchmark.v1"
+  | "assurance-depth.benchmark.v1";
+
 export interface BenchmarkSubmission {
-  schema: "assurance-depth.benchmark.v1";
+  schema: BenchmarkSchemaId;
   rubric_version: string;
   report_type: "soc2_type1" | "soc2_type2";
   observation_window_days: number;
   criteria_in_scope: string[];
   vendor_category: string;
+  org_size_band?: OrgSizeBand;
+  report_year?: number;
   depth_level: DepthLevelCode;
   total_score: number;
   capped_by: string[];
@@ -53,13 +61,22 @@ export interface ValidationFailure {
   index?: number;
 }
 
-const ALLOWED_TOP_KEYS = new Set(RUBRIC.benchmark_submission_allowed_keys);
+const REQUIRED_TOP_KEYS = new Set(RUBRIC.benchmark_submission_allowed_keys);
+const OPTIONAL_TOP_KEYS = new Set(RUBRIC.benchmark_submission_optional_keys ?? []);
+const ALLOWED_TOP_KEYS = new Set([...REQUIRED_TOP_KEYS, ...OPTIONAL_TOP_KEYS]);
 const ALLOWED_PROC_KEYS = new Set(RUBRIC.procedure_mix_allowed_keys);
 const ALLOWED_DIM_KEYS = new Set<string>(RUBRIC.dimensions.map((d) => d.id));
 const DIM_MAX: Record<string, number> = Object.fromEntries(
   RUBRIC.dimensions.map((d) => [d.id, d.max_points])
 );
 const ALLOWED_CATEGORIES = new Set(RUBRIC.vendor_categories);
+const ALLOWED_ORG_SIZE_BANDS = new Set(
+  RUBRIC.org_size_bands ?? ["1_25", "26_100", "101_500", "500_plus", "unknown"]
+);
+const ACCEPTED_SCHEMAS = new Set<string>([
+  RUBRIC.benchmark_schema,
+  ...(RUBRIC.benchmark_schema_aliases ?? []),
+]);
 const ALLOWED_CRITERIA = new Set(RUBRIC.allowed_criteria);
 const ALLOWED_LEVELS = new Set<DepthLevelCode>(["D1", "D2", "D3", "D4"]);
 const ALLOWED_CAP_TOKENS = new Set([
@@ -157,7 +174,7 @@ export function validateSingleSubmission(
   if (unknownTop.length > 0) {
     return {
       ok: false,
-      error: `Blocked unrecognized field(s): ${unknownTop.join(", ")}. Only the 11 allowlisted metadata fields are accepted so no NDA data can be submitted.`,
+      error: `Blocked unrecognized field(s): ${unknownTop.join(", ")}. Only the allowlisted metadata fields are accepted so no NDA data can be submitted.`,
       blocked_keys: unknownTop,
       index,
     };
@@ -172,7 +189,7 @@ export function validateSingleSubmission(
   }
 
   // 2. Schema, version, report type
-  if (raw.schema !== RUBRIC.benchmark_schema) {
+  if (typeof raw.schema !== "string" || !ACCEPTED_SCHEMAS.has(raw.schema)) {
     return {
       ok: false,
       error: `Invalid schema. Expected "${RUBRIC.benchmark_schema}".`,
@@ -223,6 +240,30 @@ export function validateSingleSubmission(
       error: `Invalid vendor_category "${String(raw.vendor_category)}".`,
       index,
     };
+  }
+
+  let orgSizeBand: OrgSizeBand | undefined;
+  if ("org_size_band" in raw && raw.org_size_band !== undefined) {
+    if (typeof raw.org_size_band !== "string" || !ALLOWED_ORG_SIZE_BANDS.has(raw.org_size_band)) {
+      return {
+        ok: false,
+        error: `Invalid org_size_band "${String(raw.org_size_band)}". Allowed: ${Array.from(ALLOWED_ORG_SIZE_BANDS).join(", ")}.`,
+        index,
+      };
+    }
+    orgSizeBand = raw.org_size_band as OrgSizeBand;
+  }
+
+  let reportYear: number | undefined;
+  if ("report_year" in raw && raw.report_year !== undefined) {
+    if (!isIntInRange(raw.report_year, 2018, 2035)) {
+      return {
+        ok: false,
+        error: "report_year must be an integer between 2018 and 2035.",
+        index,
+      };
+    }
+    reportYear = raw.report_year;
   }
 
   if (typeof raw.depth_level !== "string" || !ALLOWED_LEVELS.has(raw.depth_level as DepthLevelCode)) {
@@ -340,12 +381,14 @@ export function validateSingleSubmission(
   }
 
   const normalized: BenchmarkSubmission = {
-    schema: "assurance-depth.benchmark.v1",
+    schema: "assurance-facts.benchmark.v1",
     rubric_version: RUBRIC.rubric_version,
     report_type: raw.report_type,
     observation_window_days: raw.observation_window_days,
     criteria_in_scope: dedupCriteria,
     vendor_category: raw.vendor_category,
+    ...(orgSizeBand !== undefined ? { org_size_band: orgSizeBand } : {}),
+    ...(reportYear !== undefined ? { report_year: reportYear } : {}),
     depth_level: raw.depth_level as DepthLevelCode,
     total_score: raw.total_score,
     capped_by: cappedBy,
