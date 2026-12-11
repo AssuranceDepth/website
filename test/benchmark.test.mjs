@@ -71,6 +71,11 @@ test("content/rubric.json and content/grade*.md are synced, neutral, and lead wi
     gradeMd.includes("curl -sSL -X POST https://assurancefacts.org/api/v1/benchmark/submit"),
   );
   assert.match(gradeMd, /Do NOT open a browser/);
+  assert.match(gradeMd, /verify auditor/);
+  assert.ok(
+    gradeMd.includes("https://cpaverify.org") &&
+      gradeMd.includes("https://peerreview.aicpa.org/public_file_search.html"),
+  );
 
   for (const file of ["grade.md", "grade-hipaa.md", "grade-pentest.md", "grade-trust-center.md"]) {
     const md = fs.readFileSync(path.join(ROOT, "content", file), "utf8");
